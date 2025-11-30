@@ -247,7 +247,7 @@ function DanmuDisplay({ isActive }: DanmuDisplayProps) {
   if (!isActive) return null;
 
   return (
-    <div className="fixed inset-0 overflow-hidden z-30 pointer-events-none">
+    <div className="fixed inset-0 overflow-hidden z-40 pointer-events-none">
       {danmuList.map((danmu) => (
         <DanmuItem
           key={danmu.id}
@@ -482,6 +482,56 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Stage 3 独立标题区域 - 不受外层容器影响 */}
+      <AnimatePresence>
+        {stage === 3 && (
+          <motion.div className="fixed z-20 inset-0 flex items-center justify-center pointer-events-none">
+            <motion.h1
+              initial={{ opacity: 0, scale: 0.8, y: -50 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+              className="text-4xl md:text-6xl lg:text-7xl font-bold text-red-100 tracking-[0.2em] text-center"
+              style={{
+                textShadow: "0 0 30px rgba(255, 200, 200, 0.8)",
+              }}
+            >
+              <motion.div
+                animate={{ scale: [1, 1.05, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                热烈祝贺武汉技术团队乔迁之喜
+              </motion.div>
+            </motion.h1>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 弹幕阶段的背景标题 - 在弹幕下层 */}
+      <AnimatePresence>
+        {stage === 4 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, type: "spring" }}
+            className="z-10 text-center fixed inset-0 flex items-center justify-center pointer-events-none"
+          >
+            <motion.h1
+              animate={{
+                scale: [1, 1.05, 1],
+              }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="text-4xl md:text-6xl lg:text-7xl font-bold text-red-100/40 tracking-wider px-4"
+              style={{
+                textShadow: "0 0 20px rgba(255, 200, 200, 0.2)",
+              }}
+            >
+              智领新程 AI通未来
+            </motion.h1>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* 烟花效果 */}
       <FireworksDisplay isActive={stage === 3} />
 
@@ -525,26 +575,7 @@ export default function Home() {
                       武汉技术团队乔迁启新，以新智赴新程
                     </motion.p>
                   </motion.div>
-                ) : (
-                  <motion.div
-                    key="stage-3"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.8, ease: "easeOut" }}
-                  >
-                    <motion.h1
-                      className="text-4xl md:text-6xl lg:text-7xl font-bold text-red-100 tracking-[0.2em] mb-6"
-                      animate={{ scale: [1, 1.05, 1] }}
-                      transition={{ duration: 2, repeat: Infinity }}
-                      style={{
-                        textShadow: "0 0 30px rgba(255, 200, 200, 0.8)",
-                      }}
-                    >
-                      热烈祝贺武汉技术团队乔迁之喜
-                    </motion.h1>
-                  </motion.div>
-                )}
+                ) : null}
               </AnimatePresence>
             </motion.div>
 
@@ -682,31 +713,6 @@ export default function Home() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* 弹幕阶段的中央标题 */}
-      <AnimatePresence>
-        {stage === 4 && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, type: "spring" }}
-            className="z-20 text-center relative"
-          >
-            <motion.h1
-              animate={{
-                scale: [1, 1.05, 1],
-              }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="text-4xl md:text-6xl lg:text-7xl font-bold text-red-100 tracking-wider px-4"
-              style={{
-                textShadow: "0 0 30px rgba(255, 200, 200, 0.5)",
-              }}
-            >
-              智领新程 AI通未来
-            </motion.h1>
           </motion.div>
         )}
       </AnimatePresence>

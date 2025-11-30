@@ -102,12 +102,12 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
         for (let j = 0; j < rows; j++) {
           const opacity = squares[i * rows + j];
           ctx.fillStyle = `${memoizedColor}${opacity})`;
-          ctx.fillRect(
-            i * (squareSize + gridGap) * dpr,
-            j * (squareSize + gridGap) * dpr,
-            squareSize * dpr,
-            squareSize * dpr
-          );
+          const x = (i * (squareSize + gridGap) + squareSize / 2) * dpr;
+          const y = (j * (squareSize + gridGap) + squareSize / 2) * dpr;
+          const radius = (squareSize / 2) * dpr;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
     },
