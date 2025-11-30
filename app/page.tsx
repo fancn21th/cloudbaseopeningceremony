@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 
 // 祝福弹幕内容
 const blessings = [
@@ -27,42 +28,20 @@ const blessings = [
   "新程启航，共谱新篇",
 ];
 
-// 弹幕颜色
-const danmuColors = [
-  "#FFD700",
-  "#FF6B6B",
-  "#4ECDC4",
-  "#45B7D1",
-  "#96CEB4",
-  "#FFEAA7",
-  "#DDA0DD",
-  "#98D8C8",
-  "#F7DC6F",
-  "#BB8FCE",
-  "#85C1E9",
-  "#F8B500",
-  "#FF69B4",
-  "#00CED1",
-  "#FFA07A",
-  "#20B2AA",
-  "#FFB6C1",
-  "#87CEEB",
-  "#DEB887",
-  "#F0E68C",
-];
+// 弹幕颜色（已移除未使用的变量）
 
 // 头像列表
 const avatars = [
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Felix",
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Lucy",
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Max",
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Lily",
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Jack",
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Sophie",
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Oliver",
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Emma",
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Leo",
-  "https://api.dicebear.com/7.x/adventurer/svg?seed=Mia",
+  "/avatars/felix.svg",
+  "/avatars/lucy.svg",
+  "/avatars/max.svg",
+  "/avatars/lily.svg",
+  "/avatars/jack.svg",
+  "/avatars/sophie.svg",
+  "/avatars/oliver.svg",
+  "/avatars/emma.svg",
+  "/avatars/leo.svg",
+  "/avatars/mia.svg",
 ];
 
 // 昵称列表
@@ -84,7 +63,64 @@ const nicknames = [
   "心安",
 ];
 
+// 生成烟花粒子数据的工具函数
+function generateFireworkParticleData(
+  colors: string[],
+  x: number | string,
+  y: number | string,
+  delay: number
+) {
+  const particles = [];
+  const particleCount = 20;
+
+  for (let i = 0; i < particleCount; i++) {
+    const angle = (i / particleCount) * Math.PI * 2;
+    const randomDistance = 80 + Math.random() * 60;
+    const colorIndex = Math.floor(Math.random() * colors.length);
+    const selectedColor = colors[colorIndex];
+
+    particles.push({
+      key: i,
+      x,
+      y,
+      color: selectedColor,
+      delay,
+      angle,
+      distance: randomDistance,
+    });
+  }
+
+  for (let i = 0; i < 12; i++) {
+    const angle = (i / 12) * Math.PI * 2;
+    const randomDistance = 40 + Math.random() * 30;
+    const colorIndex = Math.floor(Math.random() * colors.length);
+    const selectedColor = colors[colorIndex];
+
+    particles.push({
+      key: `inner-${i}`,
+      x,
+      y,
+      color: selectedColor,
+      delay: delay + 0.1,
+      angle,
+      distance: randomDistance,
+    });
+  }
+
+  return particles;
+}
+
 // 单条弹幕组件 - 从下往上，向左倾斜，层级效果（优化版）
+interface DanmuItemProps {
+  text: string;
+  delay: number;
+  duration: number;
+  avatar: string;
+  nickname: string;
+  startX: number;
+  layer: number;
+}
+
 const DanmuItem = React.memo(function DanmuItem({
   text,
   delay,
@@ -93,7 +129,7 @@ const DanmuItem = React.memo(function DanmuItem({
   nickname,
   startX,
   layer,
-}) {
+}: DanmuItemProps) {
   const opacity = 1 - layer * 0.6;
   const scale = 1 - layer * 0.3;
   const zIndex = Math.floor((1 - layer) * 100);
@@ -124,11 +160,13 @@ const DanmuItem = React.memo(function DanmuItem({
           backgroundColor: `rgba(255, 255, 255, ${0.9 - layer * 0.3})`,
         }}
       >
-        <img
+        <Image
           src={avatar}
           alt="avatar"
+          width={40}
+          height={40}
+          unoptimized
           className="w-10 h-10 rounded-full bg-gray-100"
-          loading="lazy"
         />
         <div className="flex flex-col">
           <span className="text-xs text-gray-500">{nickname}</span>
@@ -142,8 +180,23 @@ const DanmuItem = React.memo(function DanmuItem({
 });
 
 // 弹幕显示组件
-function DanmuDisplay({ isActive }) {
-  const [danmuList, setDanmuList] = useState([]);
+interface DanmuDisplayProps {
+  isActive: boolean;
+}
+
+interface DanmuType {
+  id: string | number;
+  text: string;
+  avatar: string;
+  nickname: string;
+  startX: number;
+  layer: number;
+  delay: number;
+  duration: number;
+}
+
+function DanmuDisplay({ isActive }: DanmuDisplayProps) {
+  const [danmuList, setDanmuList] = useState<DanmuType[]>([]);
 
   useEffect(() => {
     if (!isActive) return;
@@ -211,7 +264,23 @@ function DanmuDisplay({ isActive }) {
 }
 
 // 烟花粒子组件
-function FireworkParticle({ x, y, color, delay, angle, distance }) {
+interface FireworkParticleProps {
+  x: number | string;
+  y: number | string;
+  color: string;
+  delay: number;
+  angle: number;
+  distance: number;
+}
+
+function FireworkParticle({
+  x,
+  y,
+  color,
+  delay,
+  angle,
+  distance,
+}: FireworkParticleProps) {
   return (
     <motion.div
       className="absolute w-2 h-2 rounded-full"
@@ -238,62 +307,64 @@ function FireworkParticle({ x, y, color, delay, angle, distance }) {
 }
 
 // 单个烟花组件
-function Firework({ x, y, colors, delay }) {
-  const particles = [];
-  const particleCount = 20;
+interface FireworkProps {
+  x: number | string;
+  y: number | string;
+  colors: string[];
+  delay: number;
+}
 
-  for (let i = 0; i < particleCount; i++) {
-    const angle = (i / particleCount) * Math.PI * 2;
-    const distance = 80 + Math.random() * 60;
-    const color = colors[Math.floor(Math.random() * colors.length)];
+function Firework({ x, y, colors, delay }: FireworkProps) {
+  // 使用 useMemo 来生成粒子数据，避免在渲染时调用 Math.random()
+  const particlesData = useMemo(() => {
+    return generateFireworkParticleData(colors, x, y, delay);
+  }, [x, y, colors, delay]);
 
-    particles.push(
-      <FireworkParticle
-        key={i}
-        x={x}
-        y={y}
-        color={color}
-        delay={delay}
-        angle={angle}
-        distance={distance}
-      />
-    );
-  }
-
-  for (let i = 0; i < 12; i++) {
-    const angle = (i / 12) * Math.PI * 2;
-    const distance = 40 + Math.random() * 30;
-    const color = colors[Math.floor(Math.random() * colors.length)];
-
-    particles.push(
-      <FireworkParticle
-        key={`inner-${i}`}
-        x={x}
-        y={y}
-        color={color}
-        delay={delay + 0.1}
-        angle={angle}
-        distance={distance}
-      />
-    );
-  }
-
-  return <>{particles}</>;
+  return (
+    <>
+      {particlesData.map((particle) => (
+        <FireworkParticle
+          key={particle.key}
+          x={particle.x}
+          y={particle.y}
+          color={particle.color}
+          delay={particle.delay}
+          angle={particle.angle}
+          distance={particle.distance}
+        />
+      ))}
+    </>
+  );
 }
 
 // 烟花效果容器
-function FireworksDisplay({ isActive }) {
-  const [fireworks, setFireworks] = useState([]);
+interface FireworksDisplayProps {
+  isActive: boolean;
+}
 
-  const colorSets = [
-    ["#FFD700", "#FFA500", "#FF6347", "#FF4500"],
-    ["#FF69B4", "#FF1493", "#FFB6C1", "#FFC0CB"],
-    ["#00FFFF", "#00CED1", "#40E0D0", "#48D1CC"],
-    ["#7CFC00", "#00FF00", "#32CD32", "#ADFF2F"],
-    ["#FFD700", "#FFEC8B", "#FFF8DC", "#FFFACD"],
-  ];
+interface FireworkType {
+  id: number;
+  x: number;
+  y: number;
+  colors: string[];
+  delay: number;
+}
 
-  const createFirework = useCallback(() => {
+function FireworksDisplay({ isActive }: FireworksDisplayProps) {
+  const [fireworks, setFireworks] = useState<FireworkType[]>([]);
+
+  const colorSets = useMemo(
+    () => [
+      ["#FFD700", "#FFA500", "#FF6347", "#FF4500"],
+      ["#FF69B4", "#FF1493", "#FFB6C1", "#FFC0CB"],
+      ["#00FFFF", "#00CED1", "#40E0D0", "#48D1CC"],
+      ["#7CFC00", "#00FF00", "#32CD32", "#ADFF2F"],
+      ["#FFD700", "#FFEC8B", "#FFF8DC", "#FFFACD"],
+    ],
+    []
+  );
+
+  const createFirework = useCallback((): FireworkType => {
     const id = Date.now() + Math.random();
     const x =
       Math.random() *
@@ -306,28 +377,33 @@ function FireworksDisplay({ isActive }) {
     const colors = colorSets[Math.floor(Math.random() * colorSets.length)];
 
     return { id, x, y, colors, delay: 0 };
-  }, []);
+  }, [colorSets]);
 
   useEffect(() => {
     if (!isActive) {
-      setFireworks([]);
       return;
     }
 
-    const initialFireworks = [];
-    for (let i = 0; i < 5; i++) {
-      const fw = createFirework();
-      fw.delay = i * 0.3;
-      initialFireworks.push(fw);
-    }
-    setFireworks(initialFireworks);
+    // 使用微任务队列来延迟状态更新，避免同步 setState 警告
+    queueMicrotask(() => {
+      const initialFireworks: FireworkType[] = [];
+      for (let i = 0; i < 5; i++) {
+        const fw = createFirework();
+        fw.delay = i * 0.3;
+        initialFireworks.push(fw);
+      }
+      setFireworks(initialFireworks);
+    });
 
+    // 定期添加新烟花
     const interval = setInterval(() => {
       const newFirework = createFirework();
       setFireworks((prev) => [...prev.slice(-10), newFirework]);
     }, 600);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+    };
   }, [isActive, createFirework]);
 
   if (!isActive) return null;
@@ -349,14 +425,14 @@ function FireworksDisplay({ isActive }) {
 
 // 手掌图片URL
 const handImages = {
-  right:
-    "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6929974325cb4a66d00a04cb/9ba92c431_.png",
-  center:
-    "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6929974325cb4a66d00a04cb/401e680b6_.png",
-  left: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6929974325cb4a66d00a04cb/bf4a14d05_.png",
+  right: "/hands/right.png",
+  center: "/hands/center.png",
+  left: "/hands/left.png",
 };
 
-// Aurora 背景组件
+// Aurora 背景组件（未使用的组件已保留但不导出）
+// 该组件被注释掉是因为项目选择了使用背景图片替代
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function AuroraBackground() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -439,17 +515,12 @@ function AuroraBackground() {
 
 export default function Home() {
   const [stage, setStage] = useState(0); // 0: 开场动画, 1: 手掌显示, 2: 光晕, 3: 烟花, 4: 弹幕
-  const [introComplete, setIntroComplete] = useState(false);
-  const titleText = "恭喜 武汉技术团队乔迁启新";
-
-  // 阶段0不再自动跳转，改为空格键控制
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === "Space") {
         e.preventDefault();
         if (stage === 0) {
-          setIntroComplete(true);
           setStage(1);
         } else if (stage === 1) {
           setStage(3); // 烟花效果
@@ -467,7 +538,7 @@ export default function Home() {
     <div
       className="min-h-screen flex flex-col items-center justify-center overflow-hidden relative"
       style={{
-        backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6929974325cb4a66d00a04cb/9d4258518_image.png')`,
+        backgroundImage: `url('/bg.png')`,
         backgroundSize: "cover",
         backgroundPosition: "center",
         fontFamily: '"SimSun", "宋体", serif',
