@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import { FlickeringGrid } from "./components/flickering-grid";
 
 // 祝福弹幕内容
 const blessings = [
@@ -430,89 +431,6 @@ const handImages = {
   left: "/hands/left.png",
 };
 
-// Aurora 背景组件（未使用的组件已保留但不导出）
-// 该组件被注释掉是因为项目选择了使用背景图片替代
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function AuroraBackground() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      <motion.div
-        className="absolute w-[200%] h-[200%] -top-1/2 -left-1/2"
-        animate={{
-          rotate: [0, 360],
-        }}
-        transition={{
-          duration: 60,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-      >
-        <div
-          className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full opacity-30"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(120, 0, 255, 0.4) 0%, transparent 70%)",
-            filter: "blur(80px)",
-          }}
-        />
-        <motion.div
-          className="absolute top-1/3 right-1/4 w-[500px] h-[500px] rounded-full opacity-25"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.25, 0.35, 0.25],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          style={{
-            background:
-              "radial-gradient(circle, rgba(255, 0, 128, 0.4) 0%, transparent 70%)",
-            filter: "blur(60px)",
-          }}
-        />
-        <motion.div
-          className="absolute bottom-1/4 left-1/3 w-[700px] h-[700px] rounded-full opacity-20"
-          animate={{
-            scale: [1, 1.3, 1],
-            opacity: [0.2, 0.3, 0.2],
-          }}
-          transition={{
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 2,
-          }}
-          style={{
-            background:
-              "radial-gradient(circle, rgba(0, 200, 255, 0.4) 0%, transparent 70%)",
-            filter: "blur(70px)",
-          }}
-        />
-        <motion.div
-          className="absolute top-1/2 left-1/2 w-[400px] h-[400px] rounded-full opacity-20"
-          animate={{
-            scale: [1, 1.4, 1],
-            opacity: [0.2, 0.35, 0.2],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 4,
-          }}
-          style={{
-            background:
-              "radial-gradient(circle, rgba(0, 255, 150, 0.4) 0%, transparent 70%)",
-            filter: "blur(50px)",
-          }}
-        />
-      </motion.div>
-    </div>
-  );
-}
-
 export default function Home() {
   const [stage, setStage] = useState(0); // 0: 开场动画, 1: 手掌显示, 2: 光晕, 3: 烟花, 4: 弹幕
 
@@ -544,6 +462,26 @@ export default function Home() {
         fontFamily: '"SimSun", "宋体", serif',
       }}
     >
+      {/* Flickering Grid 背景效果 - 只在中心显示，不规则形状 */}
+      <div className="fixed inset-0 z-0 pointer-events-none flex items-center justify-center">
+        <div
+          className="w-[600px] h-[400px] md:w-[800px] md:h-[500px] lg:w-[1000px] lg:h-[600px] relative"
+          style={{
+            WebkitMaskImage: `radial-gradient(ellipse 45% 50% at 50% 50%, white 0%, white 70%, transparent 100%)`,
+            maskImage: `radial-gradient(ellipse 45% 50% at 50% 50%, white 0%, white 70%, transparent 100%)`,
+          }}
+        >
+          <FlickeringGrid
+            className="w-full h-full"
+            squareSize={4}
+            gridGap={6}
+            color="rgba(255, 255, 255, 0.1)"
+            maxOpacity={0.15}
+            flickerChance={0.2}
+          />
+        </div>
+      </div>
+
       {/* 烟花效果 */}
       <FireworksDisplay isActive={stage === 3} />
 
@@ -554,7 +492,7 @@ export default function Home() {
       <AnimatePresence>
         {(stage === 0 || stage === 1 || stage === 3) && (
           <motion.div
-            className="flex flex-col items-center justify-center z-10 px-4"
+            className="flex flex-col items-center justify-center z-20 px-4 relative"
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.5 }}
           >
@@ -755,7 +693,7 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, type: "spring" }}
-            className="z-10 text-center"
+            className="z-20 text-center relative"
           >
             <motion.h1
               animate={{
