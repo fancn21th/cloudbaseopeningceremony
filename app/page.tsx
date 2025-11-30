@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { FlickeringGrid } from "./components/flickering-grid";
+import { Ripple } from "../components/ui/ripple";
 
 // 祝福弹幕内容
 const blessings = [
@@ -597,29 +598,16 @@ export default function Home() {
                     className="relative flex items-center justify-center"
                   >
                     <div className="absolute inset-0 flex items-center justify-center">
-                      {[0, 1, 2].map((i) => (
-                        <motion.div
-                          key={i}
-                          className="absolute rounded-full border-2 border-orange-300/70"
-                          style={{ width: "100%", height: "100%" }}
-                          initial={{ scale: 0.1, opacity: 0 }}
-                          animate={{
-                            scale: [0.1, 0.25, 0.4],
-                            opacity: [0, 0.7, 0],
-                          }}
-                          transition={{
-                            duration: 4,
-                            repeat: Infinity,
-                            ease: "easeOut",
-                            delay: i * 1.2,
-                          }}
-                        />
-                      ))}
+                      <Ripple
+                        mainCircleSize={30}
+                        mainCircleOpacity={0.3}
+                        numCircles={4}
+                      />
                     </div>
                     <motion.img
                       src={handImages.left}
                       alt="左手掌"
-                      className="w-56 h-72 md:w-64 md:h-80 object-contain relative z-10"
+                      className="w-56 h-72 md:w-64 md:h-80 object-contain relative z-10 top-[-2] right-[-5]"
                       animate={{ scale: [0.9, 1.1, 0.9] }}
                       transition={{
                         duration: 3,
@@ -634,32 +622,19 @@ export default function Home() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.8, delay: 0.4 }}
-                    className="relative z-20 flex items-center justify-center -mt-5"
+                    className="relative z-20 flex items-center justify-center"
                   >
                     <div className="absolute inset-0 flex items-center justify-center">
-                      {[0, 1, 2].map((i) => (
-                        <motion.div
-                          key={i}
-                          className="absolute rounded-full border-2 border-orange-300/80"
-                          style={{ width: "100%", height: "100%" }}
-                          initial={{ scale: 0.1, opacity: 0 }}
-                          animate={{
-                            scale: [0.1, 0.25, 0.4],
-                            opacity: [0, 0.8, 0],
-                          }}
-                          transition={{
-                            duration: 4,
-                            repeat: Infinity,
-                            ease: "easeOut",
-                            delay: i * 1.2 + 0.2,
-                          }}
-                        />
-                      ))}
+                      <Ripple
+                        mainCircleSize={30}
+                        mainCircleOpacity={0.3}
+                        numCircles={4}
+                      />
                     </div>
                     <motion.img
                       src={handImages.center}
                       alt="中手掌"
-                      className="w-56 h-72 md:w-64 md:h-80 object-contain relative z-10"
+                      className="w-56 h-72 md:w-64 md:h-80 object-contain relative z-10 top-[-5]"
                       animate={{ scale: [0.9, 1.1, 0.9] }}
                       transition={{
                         duration: 3,
@@ -678,24 +653,11 @@ export default function Home() {
                     className="relative flex items-center justify-center"
                   >
                     <div className="absolute inset-0 flex items-center justify-center">
-                      {[0, 1, 2].map((i) => (
-                        <motion.div
-                          key={i}
-                          className="absolute rounded-full border-2 border-orange-300/70"
-                          style={{ width: "100%", height: "100%" }}
-                          initial={{ scale: 0.1, opacity: 0 }}
-                          animate={{
-                            scale: [0.1, 0.25, 0.4],
-                            opacity: [0, 0.7, 0],
-                          }}
-                          transition={{
-                            duration: 4,
-                            repeat: Infinity,
-                            ease: "easeOut",
-                            delay: i * 1.2 + 0.4,
-                          }}
-                        />
-                      ))}
+                      <Ripple
+                        mainCircleSize={30}
+                        mainCircleOpacity={0.3}
+                        numCircles={4}
+                      />
                     </div>
                     <motion.img
                       src={handImages.right}
